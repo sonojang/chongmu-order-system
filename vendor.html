@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>거래처 결과 제출 - 장금·흥아 그룹</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+    background: #f5f7fa;
+    color: #1a202c;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #065f46, #0d9488);
+    color: #fff;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header .brand { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  header .vendor-tag {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    border: 1px solid #e5e7eb;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 24px; margin-bottom: 6px; letter-spacing: -0.5px; }
+  h2 { font-size: 16px; margin-bottom: 12px; color: #334155; }
+  .sub { color: #64748b; margin-bottom: 18px; font-size: 13px; line-height: 1.6; }
+
+  .req-summary {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .req-summary .badge-row {
+    display: flex; gap: 8px; align-items: center;
+    margin-bottom: 8px;
+  }
+  .req-summary .req-id {
+    font-family: Consolas, monospace;
+    color: #065f46;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .req-summary .type {
+    background: #065f46; color: #fff;
+    padding: 3px 9px; border-radius: 5px;
+    font-size: 11px; font-weight: 700;
+  }
+  .req-summary .summary {
+    color: #1a202c;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .detail-list {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 8px 14px;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .detail-list .lbl { color: #64748b; }
+  .detail-list .val { color: #1a202c; }
+
+  .form-section { margin-bottom: 22px; }
+  .form-section label.title {
+    display: block;
+    font-weight: 600; color: #334155;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .form-section label .req { color: #ef4444; }
+  textarea {
+    width: 100%; padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    min-height: 100px;
+    resize: vertical;
+  }
+  textarea:focus {
+    outline: none; border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.15);
+  }
+
+  .file-drop {
+    border: 2px dashed #d1d5db;
+    border-radius: 10px;
+    padding: 26px;
+    text-align: center;
+    background: #fafbfc;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .file-drop:hover { border-color: #0d9488; background: #f0fdfa; }
+  .file-drop input { display: none; }
+  .file-drop .icon { font-size: 32px; margin-bottom: 6px; }
+  .file-drop .label { color: #475569; font-weight: 600; }
+  .file-drop .hint { color: #94a3b8; font-size: 12px; margin-top: 4px; }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .preview-item {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .preview-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .preview-item .file-icon {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    background: #f8fafc;
+  }
+  .preview-item .name {
+    padding: 6px 8px;
+    background: rgba(255,255,255,0.95);
+    font-size: 11px;
+    color: #475569;
+    text-align: center;
+    border-top: 1px solid #f1f5f9;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .preview-item .del {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    border: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .preview-item .del:hover { background: rgba(239,68,68,0.9); }
+
+  .action-bar {
+    display: flex; gap: 10px;
+    justify-content: flex-end;
+    padding-top: 18px;
+    border-top: 1px solid #e5e7eb;
+  }
+  button.btn {
+    padding: 11px 26px;
+    border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: #0d9488; color: #fff; }
+  .btn-primary:hover { background: #065f46; }
+  .btn-secondary { background: #fff; color: #475569; border: 1px solid #d1d5db; }
+
+  .error-card {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    color: #991b1b;
+  }
+  .error-card .icon { font-size: 40px; margin-bottom: 12px; }
+  .error-card h2 { color: #991b1b; margin-bottom: 8px; }
+  .error-card p { color: #b91c1c; font-size: 13px; }
+
+  .success-card {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 12px;
+    padding: 36px;
+    text-align: center;
+  }
+  .success-card .check {
+    width: 64px; height: 64px;
+    background: #10b981; color: #fff;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+  }
+  .success-card h2 { color: #065f46; font-size: 19px; margin-bottom: 8px; }
+  .success-card p { color: #047857; margin-bottom: 18px; font-size: 13px; line-height: 1.6; }
+  .success-card .req-id-box {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    display: inline-block;
+  }
+
+  .completed-card {
+    background: #f0f9ff;
+    border: 1px solid #93c5fd;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .completed-card .label {
+    color: #1e40af;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .vendor-hint {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 12px 16px;
+    border-radius: 6px;
+    color: #92400e;
+    font-size: 13px;
+    margin-bottom: 18px;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 20px 14px 50px; }
+    .card { padding: 20px; }
+    .detail-list { grid-template-columns: 1fr; gap: 4px 0; }
+    .detail-list .lbl { font-weight: 600; margin-top: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚓ 장금·흥아 그룹 총무 시스템</div>
+  <div class="vendor-tag">🤝 거래처 전용</div>
+</header>
+
+<main id="content"></main>
+
+<script>
+  const STORE = 'chongmu_requests_v1';
+  const loadRequests = () => JSON.parse(localStorage.getItem(STORE) || '[]');
+  const saveRequests = (arr) => localStorage.setItem(STORE, JSON.stringify(arr));
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const reqId = urlParams.get('id');
+
+  // ===== 거래처 비밀번호 게이트 (데모용) =====
+  const VENDOR_PW = 'vendor1234';
+  const VENDOR_OK_KEY = 'chongmu_vendor_ok';
+
+  window.checkVendor = function () {
+    const pw = document.getElementById('vendorPw').value;
+    if (pw === VENDOR_PW) {
+      sessionStorage.setItem(VENDOR_OK_KEY, '1');
+      init();
+    } else {
+      alert('비밀번호가 올바르지 않습니다.');
+      const el = document.getElementById('vendorPw');
+      el.value = ''; el.focus();
+    }
+  };
+
+  function renderGate() {
+    document.getElementById('content').innerHTML = `
+      <div class="card" style="max-width:420px;margin:50px auto;text-align:center">
+        <div style="font-size:42px;margin-bottom:6px">🏢</div>
+        <h1 style="font-size:20px">거래처 전용 화면</h1>
+        <p class="sub">인쇄소·꽃집·여행사 담당자 전용입니다.<br>비밀번호를 입력해 주세요.</p>
+        <input type="password" id="vendorPw" placeholder="비밀번호"
+          style="width:100%;padding:12px 14px;border:1px solid #d1d5db;border-radius:9px;font-size:15px;margin-top:6px"
+          onkeydown="if(event.key==='Enter') checkVendor()">
+        <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="checkVendor()">입장하기</button>
+        <p style="color:#94a3b8;font-size:12px;margin-top:14px">데모용 비밀번호: <b>vendor1234</b></p>
+      </div>`;
+    setTimeout(() => { const el = document.getElementById('vendorPw'); if (el) el.focus(); }, 60);
+  }
+
+  // 요청 유형별 거래처 안내
+  const vendorInfo = {
+    card: {
+      name: '인쇄소',
+      title: '명함 제작 결과 제출',
+      hint: '제작 완료된 명함 사진과 발송 정보를 입력해 주세요. 신청자에게 자동으로 배송 안내가 전달됩니다.',
+      resultPlaceholder: '예) 200매 제작 완료 / 2026-05-13 우체국 택배 발송 / 송장번호 1234-5678-9012'
+    },
+    flower: {
+      name: '꽃집',
+      title: '경조·축하 화환 발송 결과 제출',
+      hint: '배송 완료된 화환 사진과 도착 시점을 입력해 주세요.',
+      resultPlaceholder: '예) 2026-05-16 11:30 메리빌리아송도 프리모소르홀에 정상 배송 완료'
+    },
+    flight: {
+      name: '여행사',
+      title: '항공권 발권 결과 제출',
+      hint: '발권된 e-티켓 PDF 또는 이미지를 첨부하고 발권 번호를 입력해 주세요.',
+      resultPlaceholder: '예) e-티켓 발권 완료 / PNR: ABCDEF / 신청자 이메일로 e-티켓 송부함'
+    },
+    condo: {
+      name: '리조트 예약 대행사',
+      title: '리조트 예약 결과 제출',
+      hint: '예약 확정서를 첨부하고 예약 번호·체크인 정보를 확인해 주세요.',
+      resultPlaceholder: '예) 예약번호 R-12345 / 객실 1234호 배정 / 체크인 15:00 가능'
+    }
+  };
+
+  function fmtKor(iso) {
+    return new Date(iso).toLocaleString('ko-KR');
+  }
+  function fmtSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/1024/1024).toFixed(2) + ' MB';
+  }
+
+  let attachments = [];
+
+  function renderError(message, sub) {
+    document.getElementById('content').innerHTML = `
+      <div class="card error-card">
+        <div class="icon">⚠️</div>
+        <h2>${message}</h2>
+        <p>${sub || '메일에 포함된 정확한 링크로 다시 접속해 주세요.'}</p>
+      </div>
+    `;
+  }
+
+  function renderRequestSummary(req) {
+    const info = vendorInfo[req.typeKey] || {};
+    let details = '';
+    if (req.typeKey === 'card') {
+      details = `
+        <div class="lbl">주문 유형</div><div class="val">${req.data.types.join(', ')}</div>
+        <div class="lbl">성명(한글)</div><div class="val">${req.requesterName || '장선오'}</div>
+        ${req.data.hanja ? `<div class="lbl">성명(한자)</div><div class="val">${req.data.hanja}</div>` : ''}
+        ${req.data.english ? `<div class="lbl">성명(영문)</div><div class="val">${req.data.english}</div>` : ''}
+        <div class="lbl">비고</div><div class="val">${req.data.memo || '-'}</div>
+      `;
+    } else if (req.typeKey === 'flower') {
+      const tMap = { wedding: '화환(결혼식)', funeral: '조화(장례식)', promotion: '승진난', move: '거래처 이전' };
+      details = `
+        <div class="lbl">구분</div><div class="val">${tMap[req.data.type] || ''}${req.data.weddingSide ? ` · ${req.data.weddingSide}` : ''}</div>
+        <div class="lbl">발송 명의</div><div class="val">${req.data.sender}</div>
+        <div class="lbl">받는 곳</div><div class="val">${req.data.company}</div>
+        <div class="lbl">수신인</div><div class="val">${req.data.recipient}</div>
+        <div class="lbl">장소</div><div class="val">${req.data.place}</div>
+        <div class="lbl">일시</div><div class="val">${req.data.date} ${req.data.time}</div>
+        <div class="lbl">비고</div><div class="val">${req.data.memo || '-'}</div>
+      `;
+    } else if (req.typeKey === 'flight') {
+      const passengers = req.data.passengers.map(p => `${p.kor} (${p.eng})`).join(', ');
+      const ret = req.data.ret ? `
+        <div class="lbl">귀국편</div>
+        <div class="val">${req.data.ret.airline} ${req.data.ret.flight} · ${req.data.ret.from} → ${req.data.ret.to} · ${req.data.ret.date} ${req.data.ret.time}</div>
+      ` : '';
+      const orderFile = req.data.orderFile
+        ? `<div class="lbl">출장명령서</div><div class="val">📎 ${req.data.orderFile.name}</div>`
+        : '';
+      details = `
+        <div class="lbl">구분</div><div class="val">${req.data.type === 'intl' ? '국제선' : '국내선'} / ${req.data.trip === 'round' ? '왕복' : '편도'}</div>
+        <div class="lbl">탑승자</div><div class="val">${passengers}</div>
+        <div class="lbl">출국편</div><div class="val">${req.data.out.airline} ${req.data.out.flight} · ${req.data.out.from} → ${req.data.out.to} · ${req.data.out.date} ${req.data.out.time}</div>
+        ${ret}
+        ${orderFile}
+        <div class="lbl">비고</div><div class="val">${req.data.memo || '-'}</div>
+      `;
+    } else if (req.typeKey === 'condo') {
+      details = `
+        <div class="lbl">리조트</div><div class="val">${req.data.resort}${req.data.brand ? ` (${req.data.brand})` : ''}</div>
+        <div class="lbl">지점</div><div class="val">${req.data.region}</div>
+        <div class="lbl">객실 타입</div><div class="val">${req.data.roomType || '-'}</div>
+        <div class="lbl">체크인</div><div class="val">${req.data.checkin}</div>
+        <div class="lbl">체크아웃</div><div class="val">${req.data.checkout} (${req.data.nights}박)</div>
+        <div class="lbl">비고</div><div class="val">${req.data.memo || '-'}</div>
+      `;
+    }
+    return `
+      <div class="req-summary">
+        <div class="badge-row">
+          <span class="type">${req.typeLabel}</span>
+          <span class="req-id">${req.id}</span>
+        </div>
+        <div class="summary">${req.summary}</div>
+        <div class="detail-list">
+          ${details}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderForm(req) {
+    const info = vendorInfo[req.typeKey] || {};
+    document.getElementById('content').innerHTML = `
+      <div class="card">
+        <h1>${info.title || '결과 제출'}</h1>
+        <p class="sub">${info.name || '거래처'}에서 작업을 완료하신 후 아래 항목을 입력해 주세요.</p>
+        <div class="vendor-hint">💡 ${info.hint || '결과 내용과 증빙 자료를 업로드해 주시면, 신청자에게 자동으로 안내됩니다.'}</div>
+        ${renderRequestSummary(req)}
+
+        <div class="form-section">
+          <label class="title">결과 내용 <span class="req">*</span></label>
+          <textarea id="resultNote" placeholder="${info.resultPlaceholder || '작업 결과를 자세히 입력해 주세요'}"></textarea>
+        </div>
+
+        <div class="form-section">
+          <label class="title">증빙 파일 첨부 <span style="color:#94a3b8;font-weight:500;font-size:12px">· 사진·PDF·문서 가능 (개당 5MB 이하)</span></label>
+          <label class="file-drop" for="resultFiles">
+            <input type="file" id="resultFiles" multiple accept="image/*,.pdf,.doc,.docx,.hwp">
+            <div class="icon">📤</div>
+            <div class="label">파일을 클릭해서 선택하거나 여기로 끌어다 놓으세요</div>
+            <div class="hint">여러 개 선택 가능 · 이미지는 자동으로 미리보기됩니다</div>
+          </label>
+          <div class="preview-grid" id="previewGrid"></div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="submitResult()">제출하기</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('resultFiles').addEventListener('change', handleFiles);
+    setupDragDrop();
+  }
+
+  function setupDragDrop() {
+    const drop = document.querySelector('.file-drop');
+    if (!drop) return;
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.style.borderColor = '#0d9488'; });
+    drop.addEventListener('dragleave', () => { drop.style.borderColor = '#d1d5db'; });
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      drop.style.borderColor = '#d1d5db';
+      handleFiles({ target: { files: e.dataTransfer.files } });
+    });
+  }
+
+  function handleFiles(e) {
+    const files = e.target.files;
+    for (const file of files) {
+      if (file.size > 5 * 1024 * 1024) {
+        alert(`"${file.name}"은 5MB를 초과합니다. 5MB 이하 파일만 업로드 가능합니다.`);
+        continue;
+      }
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          attachments.push({ name: file.name, size: file.size, type: file.type, dataUrl: ev.target.result });
+          renderPreview();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        attachments.push({ name: file.name, size: file.size, type: file.type, dataUrl: null });
+        renderPreview();
+      }
+    }
+    document.getElementById('resultFiles').value = '';
+  }
+
+  function renderPreview() {
+    const grid = document.getElementById('previewGrid');
+    if (!grid) return;
+    grid.innerHTML = attachments.map((att, idx) => {
+      const isImg = att.dataUrl && att.type && att.type.startsWith('image/');
+      return `
+        <div class="preview-item">
+          ${isImg ? `<img src="${att.dataUrl}" alt="${att.name}">` : `<div class="file-icon">📄</div>`}
+          <div class="name" title="${att.name}">${att.name}</div>
+          <button class="del" onclick="removeAttachment(${idx})">×</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.removeAttachment = (idx) => {
+    attachments.splice(idx, 1);
+    renderPreview();
+  };
+
+  window.submitResult = () => {
+    const note = document.getElementById('resultNote').value.trim();
+    if (!note) { alert('결과 내용을 입력해 주세요.'); return; }
+    if (attachments.length === 0) {
+      if (!confirm('첨부 파일이 없습니다. 결과 메모만 제출하시겠어요?')) return;
+    }
+
+    const all = loadRequests();
+    const idx = all.findIndex(r => r.id === reqId);
+    if (idx === -1) { alert('요청을 찾을 수 없습니다.'); return; }
+
+    all[idx].statusKey = 'done';
+    all[idx].statusLabel = '완료';
+    all[idx].completedAt = new Date().toISOString();
+    all[idx].result = note;
+    all[idx].attachments = attachments;
+    all[idx].vendorSubmittedAt = new Date().toISOString();
+
+    try {
+      saveRequests(all);
+      renderSuccess(all[idx]);
+    } catch (err) {
+      alert('저장에 실패했습니다. 파일 크기가 너무 클 수 있습니다.\n파일을 줄여서 다시 시도해 주세요.');
+    }
+  };
+
+  function renderSuccess(req) {
+    document.getElementById('content').innerHTML = `
+      <div class="card success-card">
+        <div class="check">✓</div>
+        <h2>제출이 완료되었습니다</h2>
+        <p>결과물이 시스템에 등록되었습니다.<br>요청 상태가 <b>'완료'</b>로 자동 변경되었습니다.</p>
+        <div class="req-id-box">${req.id}</div>
+      </div>
+      ${renderRequestSummary(req)}
+    `;
+  }
+
+  function renderCompleted(req) {
+    const completedTime = req.completedAt ? fmtKor(req.completedAt) : '-';
+    const attBlock = (req.attachments && req.attachments.length > 0)
+      ? `<div style="margin-top:14px">
+          <div style="color:#64748b;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:8px">첨부 파일 (${req.attachments.length}개)</div>
+          <div class="preview-grid">
+            ${req.attachments.map(att => {
+              const isImg = att.dataUrl && att.type && att.type.startsWith('image/');
+              return `<div class="preview-item">
+                ${isImg ? `<img src="${att.dataUrl}">` : `<div class="file-icon">📄</div>`}
+                <div class="name">${att.name}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`
+      : '';
+
+    document.getElementById('content').innerHTML = `
+      <div class="card">
+        <h1>이미 제출 완료된 요청입니다</h1>
+        <p class="sub">아래는 제출 결과 내용입니다. 추가 수정이 필요하시면 담당자에게 연락 주세요.</p>
+        ${renderRequestSummary(req)}
+        <div class="completed-card">
+          <div class="label">제출 일시</div>
+          <div>${completedTime}</div>
+        </div>
+        <div class="completed-card">
+          <div class="label">제출 결과 내용</div>
+          <div style="white-space:pre-wrap">${req.result || '(내용 없음)'}</div>
+        </div>
+        ${attBlock}
+      </div>
+    `;
+  }
+
+  // 거래처별 탭 정의 (리조트는 총무팀이 직접 예약하므로 거래처 화면 대상 아님)
+  const VENDOR_TABS = [
+    { key: 'card',   label: '🖨️ 인쇄소', sub: '명함' },
+    { key: 'flower', label: '💐 꽃집',   sub: '화환' },
+    { key: 'flight', label: '✈️ 여행사', sub: '항공권' }
+  ];
+  let vendorTab = 'card';
+  window.selectVendorTab = (k) => { vendorTab = k; renderNoId(); };
+
+  function renderNoId() {
+    const all = loadRequests();
+    // 거래처 처리 대상 = 관리자 승인(진행 중) 건 중 명함·화환·항공권만
+    const vendorReqs = all.filter(r => r.statusKey === 'progress' && ['card', 'flower', 'flight'].includes(r.typeKey));
+    const counts = { card: 0, flower: 0, flight: 0 };
+    vendorReqs.forEach(r => { counts[r.typeKey]++; });
+    const list = vendorReqs.filter(r => r.typeKey === vendorTab).slice().reverse();
+    const info = vendorInfo[vendorTab] || {};
+
+    const tabsHtml = VENDOR_TABS.map(t => {
+      const on = t.key === vendorTab;
+      return `<button onclick="selectVendorTab('${t.key}')"
+        style="flex:1;min-width:120px;padding:11px 10px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;text-align:center;transition:all 0.15s;
+        ${on ? 'background:#0d9488;color:#fff;border:1px solid #0d9488' : 'background:#fff;color:#475569;border:1px solid #e5e7eb'}">
+        ${t.label} <span style="font-weight:500;font-size:12px;opacity:0.85">· ${t.sub}</span>
+        <span style="display:inline-block;min-width:20px;margin-left:4px;padding:1px 7px;border-radius:99px;font-size:12px;
+          ${on ? 'background:rgba(255,255,255,0.25);color:#fff' : 'background:#f1f5f9;color:#0d9488'}">${counts[t.key]}</span>
+      </button>`;
+    }).join('');
+
+    let listHtml;
+    if (list.length > 0) {
+      listHtml = `
+        <p style="color:#64748b;font-size:13px;margin:14px 0 12px">아래에서 처리할 발주를 클릭하면 결과 제출 화면으로 진입합니다.</p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${list.map(r => `
+            <a href="?id=${r.id}" style="display:block;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 18px;text-decoration:none;color:inherit;transition:all 0.15s" onmouseover="this.style.borderColor='#0d9488';this.style.boxShadow='0 2px 8px rgba(13,148,136,0.12)'" onmouseout="this.style.borderColor='#e5e7eb';this.style.boxShadow='none'">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:14px">
+                <div style="flex:1;min-width:0">
+                  <div style="margin-bottom:4px"><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;margin-right:8px">${r.typeLabel}</span><span style="font-family:Consolas,monospace;color:#0f172a;font-size:12px">${r.id}</span></div>
+                  <div style="color:#1a202c;font-weight:600;overflow:hidden;text-overflow:ellipsis">${r.summary}</div>
+                </div>
+                <div style="color:#0d9488;font-weight:700;font-size:18px">→</div>
+              </div>
+            </a>
+          `).join('')}
+        </div>`;
+    } else {
+      listHtml = `
+        <div style="padding:36px 20px;text-align:center;color:#94a3b8;background:#fafbfc;border-radius:10px;margin-top:18px;border:1px dashed #e5e7eb">
+          <div style="font-size:36px;margin-bottom:10px">📭</div>
+          <div style="font-size:14px;color:#475569;font-weight:600;margin-bottom:6px">${info.name || '이 거래처'}에 처리할 발주가 없습니다</div>
+          <div style="font-size:12px">직원이 신청하고 관리자가 승인하면 여기에 표시됩니다.</div>
+        </div>`;
+    }
+
+    document.getElementById('content').innerHTML = `
+      <div class="card">
+        <h1>거래처 결과 제출 페이지</h1>
+        <p class="sub">관리자가 승인한 발주를 거래처별로 확인하고 결과물을 제출하는 화면입니다.</p>
+        <div class="vendor-hint">📌 실제 운영 시에는 거래처에 발송된 메일의 보안 링크로 접속하게 됩니다.<br>지금은 데모 환경이므로 아래 탭에서 거래처를 고른 뒤 처리할 발주를 선택할 수 있습니다.</div>
+        <div style="display:flex;gap:8px;margin:18px 0 4px;flex-wrap:wrap">${tabsHtml}</div>
+        <h2 style="margin-top:18px;font-size:15px;color:#334155">${info.name || ''} 처리 대기 <span style="color:#0d9488">(${list.length}건)</span></h2>
+        ${listHtml}
+      </div>`;
+  }
+
+  function init() {
+    if (!reqId) {
+      renderNoId();
+      return;
+    }
+    const req = loadRequests().find(r => r.id === reqId);
+    if (!req) {
+      renderError('요청을 찾을 수 없습니다', `요청번호 ${reqId}는 존재하지 않습니다.`);
+      return;
+    }
+    if (req.statusKey === 'pending') {
+      renderError('아직 승인되지 않았습니다', '담당자 승인 전입니다. 승인 완료 후 다시 접속해 주세요.');
+      return;
+    }
+    if (req.statusKey === 'rejected') {
+      renderError('반려된 요청입니다', `사유: ${req.rejectReason || '(사유 없음)'}`);
+      return;
+    }
+    if (req.statusKey === 'done') {
+      renderCompleted(req);
+      return;
+    }
+    // progress 상태일 때만 결과 제출 가능
+    renderForm(req);
+  }
+
+  // 비밀번호 게이트를 먼저 통과한 뒤에만 실제 화면을 보여준다.
+  if (sessionStorage.getItem(VENDOR_OK_KEY) === '1') {
+    init();
+  } else {
+    renderGate();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# 의존성·임시
+node_modules/
+package.json
+package-lock.json
+_verify_*.mjs
+*.log
+.DS_Store
+Thumbs.db

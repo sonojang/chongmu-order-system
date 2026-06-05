@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>총무 발주 시스템 - 장금·흥아 그룹</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+    background: #f5f7fa;
+    color: #1a202c;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  /* ===== Layout ===== */
+  .app {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: 60px 1fr;
+    min-height: 100vh;
+  }
+  header {
+    grid-column: 1 / 3;
+    background: #1e3a5f;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+  }
+  header .brand {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  header .brand .accent { color: #7dd3fc; }
+  header .user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+  header .user .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #0ea5e9;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    color: #fff;
+  }
+  header .user .meta { line-height: 1.3; }
+  header .user .meta .name { font-weight: 600; }
+  header .user .meta .sub { color: #cbd5e1; font-size: 12px; }
+  header .header-right { display: flex; align-items: center; gap: 16px; }
+  .admin-link {
+    color: #cbd5e1;
+    font-size: 12px;
+    text-decoration: none;
+    padding: 5px 11px;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    transition: all 0.15s;
+  }
+  .admin-link:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border-color: #7dd3fc;
+  }
+  .vendor-link { color: #fcd9b8; border-color: #b45309; }
+  .vendor-link:hover { border-color: #fbbf24; color: #fff; }
+
+  aside {
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    padding: 20px 0;
+  }
+  aside .nav-item {
+    padding: 11px 24px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 3px solid transparent;
+    transition: background 0.15s;
+  }
+  aside .nav-item:hover { background: #f1f5f9; }
+  aside .nav-item.active {
+    background: #eff6ff;
+    color: #1e3a5f;
+    border-left-color: #0ea5e9;
+    font-weight: 700;
+  }
+  aside .nav-section {
+    padding: 16px 24px 8px;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  main {
+    padding: 32px 40px;
+    overflow-y: auto;
+  }
+
+  /* ===== Common ===== */
+  h1 { font-size: 22px; margin-bottom: 4px; letter-spacing: -0.4px; }
+  h2 { font-size: 17px; margin-bottom: 12px; color: #334155; }
+  .page-sub { color: #64748b; margin-bottom: 24px; }
+  .notice-box {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    border-radius: 6px;
+    padding: 12px 16px;
+    color: #92400e;
+    margin-bottom: 24px;
+    font-size: 13px;
+    line-height: 1.55;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .notice-box .icon { font-size: 16px; flex-shrink: 0; }
+  .notice-box b { color: #78350f; }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #e5e7eb;
+  }
+
+  /* ===== Home ===== */
+  .greeting {
+    background: linear-gradient(135deg, #1e3a5f, #0ea5e9);
+    color: #fff;
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+  .greeting h1 { color: #fff; margin-bottom: 6px; }
+  .greeting p { color: #e0f2fe; }
+
+  .request-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .request-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  .request-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    border-color: #0ea5e9;
+  }
+  .request-card .icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .icon-card { background: #dbeafe; color: #1e40af; }
+  .icon-flower { background: #fce7f3; color: #be185d; }
+  .icon-flight { background: #d1fae5; color: #065f46; }
+  .icon-condo { background: #fef3c7; color: #92400e; }
+  .request-card .title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .request-card .desc { color: #64748b; font-size: 13px; }
+
+  .recent-section h2 { display: flex; justify-content: space-between; align-items: center; }
+  .recent-section .more { color: #0ea5e9; font-size: 12px; cursor: pointer; }
+  .recent-list { display: flex; flex-direction: column; gap: 10px; }
+  .recent-item {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .recent-item .info { display: flex; align-items: center; gap: 12px; }
+  .recent-item .info .type-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-card { background: #dbeafe; color: #1e40af; }
+  .badge-flower { background: #fce7f3; color: #be185d; }
+  .badge-flight { background: #d1fae5; color: #065f46; }
+  .badge-condo { background: #fef3c7; color: #92400e; }
+  .recent-item .info .summary { color: #334155; font-size: 13px; }
+  .status-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .status-pending { background: #fef3c7; color: #92400e; }
+  .status-approved { background: #dbeafe; color: #1e40af; }
+  .status-progress { background: #ede9fe; color: #6d28d9; }
+  .status-done { background: #d1fae5; color: #065f46; }
+  .status-rejected { background: #fee2e2; color: #b91c1c; }
+
+  /* ===== Form ===== */
+  .form-section { margin-bottom: 24px; }
+  .form-section h3 {
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #334155;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .field {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 16px;
+    align-items: start;
+    padding: 10px 0;
+  }
+  .field label {
+    color: #475569;
+    font-weight: 600;
+    padding-top: 8px;
+  }
+  .field label .required { color: #ef4444; margin-left: 2px; }
+  .field input[type=text], .field input[type=date], .field input[type=time], .field input[type=tel], .field input[type=email], .field select, .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
+  }
+  .field input.readonly {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .radio-group, .check-group { display: flex; gap: 18px; flex-wrap: wrap; padding-top: 8px; }
+  .radio-group label, .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    color: #334155;
+    padding-top: 0;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hint { font-size: 12px; color: #64748b; margin-top: 4px; }
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid #e5e7eb;
+  }
+  button.btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: #1e3a5f;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #0ea5e9; }
+  .btn-secondary {
+    background: #fff;
+    color: #475569;
+    border: 1px solid #d1d5db;
+  }
+  .btn-secondary:hover { background: #f1f5f9; }
+
+  .passenger {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: auto 1fr 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .passenger .num {
+    font-weight: 700;
+    color: #64748b;
+    font-size: 12px;
+    width: 24px;
+  }
+  .passenger .del {
+    background: #fff;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .add-row {
+    border: 1px dashed #cbd5e1;
+    background: #fff;
+    color: #0ea5e9;
+    padding: 9px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .add-row:hover { background: #f0f9ff; }
+
+  .flight-block {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .flight-block.disabled { opacity: 0.5; pointer-events: none; }
+  .flight-block .field { grid-template-columns: 100px 1fr; padding: 6px 0; }
+
+  /* ===== History ===== */
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+  }
+  .history-table th, .history-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 13px;
+  }
+  .history-table th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #475569;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .history-table tr:hover td { background: #f8fafc; cursor: pointer; }
+  .empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: #94a3b8;
+  }
+
+  /* ===== Modal ===== */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(15,23,42,0.45);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px 28px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal .check {
+    width: 56px; height: 56px;
+    background: #d1fae5;
+    color: #065f46;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .modal h3 { margin-bottom: 8px; font-size: 18px; }
+  .modal p { color: #64748b; margin-bottom: 18px; }
+  .modal .reqid {
+    background: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    font-family: 'Consolas', monospace;
+    margin-bottom: 18px;
+    color: #1e3a5f;
+    font-weight: 700;
+  }
+
+  /* ===== Admin ===== */
+  .tab-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .tab {
+    background: transparent;
+    border: none;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: -1px;
+  }
+  .tab.active {
+    color: #1e3a5f;
+    border-bottom-color: #0ea5e9;
+  }
+  .tab .count {
+    background: #e5e7eb;
+    color: #475569;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 22px;
+    text-align: center;
+  }
+  .tab.active .count { background: #0ea5e9; color: #fff; }
+  .admin-list { display: flex; flex-direction: column; gap: 10px; }
+  .admin-row {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.15s;
+  }
+  .admin-row:hover {
+    border-color: #0ea5e9;
+    box-shadow: 0 2px 10px rgba(14,165,233,0.12);
+  }
+  .admin-row .row-left { display: flex; align-items: center; gap: 14px; }
+  .admin-row .row-summary { font-weight: 600; color: #1a202c; margin-bottom: 4px; font-size: 14px; }
+  .admin-row .row-meta { color: #64748b; font-size: 12px; }
+
+  /* 상세 모달 */
+  .detail-modal {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 86vh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .detail-modal .dm-head {
+    padding: 18px 26px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    background: #f8fafc;
+  }
+  .detail-modal .dm-head .title {
+    font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .detail-modal .dm-head .sub { color: #64748b; font-size: 12px; margin-top: 6px; }
+  .detail-modal .close-btn {
+    background: transparent; border: none; font-size: 24px; cursor: pointer;
+    color: #64748b; padding: 0 6px; line-height: 1;
+  }
+  .detail-modal .dm-body {
+    padding: 22px 26px; overflow-y: auto; flex: 1;
+  }
+  .detail-modal .section-label {
+    font-size: 11px; font-weight: 700; color: #64748b;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .vendor-card {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .vendor-card .to {
+    font-size: 12px; color: #475569;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  .vendor-card .to b { color: #1e3a5f; }
+  .vendor-message {
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #1a202c;
+  }
+  .reject-reason {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #991b1b;
+    margin-bottom: 14px;
+  }
+  .reject-reason .label { font-weight: 700; font-size: 11px; margin-bottom: 4px; text-transform: uppercase; }
+  .detail-modal .dm-foot {
+    padding: 14px 26px;
+    border-top: 1px solid #e5e7eb;
+    display: flex; gap: 8px; justify-content: flex-end;
+    background: #fafbfc;
+  }
+  .btn-reject {
+    background: #fff; color: #b91c1c; border: 1px solid #fca5a5;
+  }
+  .btn-reject:hover { background: #fee2e2; }
+  .btn-approve {
+    background: #059669; color: #fff; border: none;
+  }
+  .btn-approve:hover { background: #047857; }
+
+  /* ===== 내 신청 상세 모달 ===== */
+  .timeline { position: relative; padding-left: 22px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px; top: 6px; bottom: 6px;
+    width: 2px; background: #e5e7eb;
+  }
+  .timeline-item { position: relative; padding: 4px 0 12px; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -19px; top: 8px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #cbd5e1; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #cbd5e1;
+  }
+  .timeline-item.done::before { background: #10b981; box-shadow: 0 0 0 1px #10b981; }
+  .timeline-item.current::before { background: #0ea5e9; box-shadow: 0 0 0 1px #0ea5e9; }
+  .timeline-item.rejected::before { background: #ef4444; box-shadow: 0 0 0 1px #ef4444; }
+  .timeline-item .ti-label { font-weight: 600; color: #1a202c; font-size: 13px; }
+  .timeline-item .ti-meta { color: #64748b; font-size: 12px; margin-top: 2px; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 8px 16px;
+    font-size: 13px;
+  }
+  .detail-grid .lbl { color: #64748b; }
+  .detail-grid .val { color: #1a202c; }
+
+  .result-card {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #065f46;
+    white-space: pre-wrap;
+  }
+
+  .attachment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .att-item {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.15s;
+  }
+  .att-item:hover { border-color: #0ea5e9; box-shadow: 0 2px 8px rgba(14,165,233,0.12); }
+  .att-item img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .att-item .att-icon { font-size: 38px; padding: 24px; text-align: center; background: #f8fafc; }
+  .att-item .att-name {
+    padding: 8px 10px; font-size: 12px;
+    color: #1a202c; border-top: 1px solid #f1f5f9;
+    word-break: break-all;
+  }
+  .att-item .att-size {
+    color: #94a3b8; font-size: 11px;
+    display: block; margin-top: 2px;
+  }
+  .recent-item.clickable { cursor: pointer; transition: all 0.15s; }
+  .recent-item.clickable:hover {
+    border-color: #0ea5e9;
+    box-shadow: 0 2px 8px rgba(14,165,233,0.12);
+  }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 60px auto 1fr; }
+    aside { display: none; }
+    .request-grid { grid-template-columns: 1fr; }
+    .field { grid-template-columns: 1fr; }
+    .field label { padding-top: 0; }
+    main { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="brand">⚓ 총무 도우미</div>
+    <div class="header-right">
+      <a class='admin-link vendor-link' href='vendor.html' title='거래처(인쇄소·꽃집·여행사) 전용 — 비밀번호 필요'>🏢 거래처 화면</a>
+      <a class='admin-link' href='admin.html' title='관리자 권한 필요'>🔐 관리자 화면</a>
+      <div class="user">
+        <div class="avatar" id="userInitial">정</div>
+        <div class="meta">
+          <div class="name" id="userName">정진희 차장</div>
+          <div class="sub" id="userSub">흥아라인 · 수출영업팀</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside>
+    <div class="nav-section">신청하기</div>
+    <div class="nav-item active" data-view="home">🏠  홈</div>
+    <div class="nav-item" data-view="card">💳  명함</div>
+    <div class="nav-item" data-view="flower">💐  경조·축하 화환</div>
+    <div class="nav-item" data-view="flight">✈️  항공권</div>
+    <div class="nav-item" data-view="condo">🏖️  리조트</div>
+    <div class="nav-section">조회</div>
+    <div class="nav-item" data-view="history">📋  내 신청 이력</div>
+  </aside>
+
+  <main id="main"></main>
+</div>
+
+<!-- 신청 완료 모달 -->
+<div class="modal-bg" id="successModal">
+  <div class="modal">
+    <div class="check">✓</div>
+    <h3>신청이 접수되었습니다</h3>
+    <p>총무팀 담당자 승인 후 거래처로 자동 전달됩니다.</p>
+    <div class="reqid" id="newReqId"></div>
+    <button class="btn btn-primary" onclick="closeModal()">확인</button>
+  </div>
+</div>
+
+<!-- 내 신청 상세 모달 -->
+<div class="modal-bg" id="myDetailModal">
+  <div class="detail-modal" style="max-width:680px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:12px">
+    <div style="padding:18px 26px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:flex-start;background:#f8fafc">
+      <div>
+        <div id="myDetailTitle" style="font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap"></div>
+        <div id="myDetailSub" style="color:#64748b;font-size:12px;margin-top:6px"></div>
+      </div>
+      <button onclick="closeMyDetail()" style="background:transparent;border:none;font-size:24px;cursor:pointer;color:#64748b;padding:0 6px;line-height:1">×</button>
+    </div>
+    <div id="myDetailBody" style="padding:22px 26px;overflow-y:auto;flex:1"></div>
+    <div style="padding:14px 26px;border-top:1px solid #e5e7eb;display:flex;justify-content:flex-end;background:#fafbfc">
+      <button class="btn btn-secondary" onclick="closeMyDetail()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== 그룹웨어에서 받았다고 가정한 사용자 정보 =====
+  const user = {
+    empId: 'JKS-2001',
+    company: '장금상선',
+    department: '총무팀',
+    position: '부장',
+    name: '장선오',
+    nameHanja: '',          // 첫 명함 신청 시 입력 후 저장
+    nameEnglish: '',        // 첫 명함 신청 시 입력 후 저장
+    officePhone: '02-3702-0000',
+    mobile: '010-0000-0000',
+    fax: '02-3702-0099',
+    email: 'sonojang@sinokor.co.kr'
+  };
+
+  // 사용자 정보 표시
+  document.getElementById('userInitial').textContent = user.name[0];
+  document.getElementById('userName').textContent = `${user.name} ${user.position}`;
+  document.getElementById('userSub').textContent = `${user.company} · ${user.department}`;
+
+  // ===== 콘도 제휴 리조트 데이터 =====
+  // 소노리조트는 5개 브랜드(소노펠리체/쏠비치/소노캄/소노벨/소노문)로 구분, 그 외는 평면 리스트
+  const resorts = {
+    '소노리조트': {
+      '소노펠리체': ['비발디파크', '빌리지 비발디파크', '델피노', '빌리지 델피노'],
+      '쏠비치': ['양양', '삼척', '진도', '남해'],
+      '소노캄': ['비발디파크', '델피노', '고양', '여수', '거제', '제주', '경주'],
+      '소노벨': ['비발디파크', '델피노', '천안', '청송', '변산', '제주', '단양', '양평'],
+      '소노문': ['해운대']
+    },
+    '한화리조트': [
+      '설악 쏘라노 (속초)',
+      '양평',
+      '백암',
+      '평창',
+      '산정호수 안시',
+      '거제 벨버디어',
+      '해운대',
+      '제주',
+      '용인',
+      '수안보',
+      '지리산',
+      '경주'
+    ],
+    '리솜리조트': [
+      '리솜 포레스트 (덕산)',
+      '리솜 해비치 (제주)',
+      '리솜 오션캐슬 (안면도)',
+      '리솜 스파캐슬 (덕산)'
+    ],
+    '용평리조트': [
+      '용평리조트 메인 (평창)',
+      '드래곤밸리 (평창)',
+      '그린피아 콘도 (평창)',
+      '버치힐 콘도 (평창)'
+    ],
+    '일성리조트': [
+      '일성콘도 설악',
+      '일성콘도 남해',
+      '일성콘도 부산해운대',
+      '일성콘도 경주',
+      '일성콘도 제주',
+      '일성콘도 변산',
+      '일성콘도 단양',
+      '일성콘도 양양',
+      '일성콘도 백암',
+      '일성콘도 동해'
+    ]
+  };
+
+  // ===== 객실 타입 (소노는 브랜드별, 나머지는 리조트별) =====
+  // 출처: 소노호텔앤리조트 공식, 한화리조트 공식, 호반(리솜) 공식, 용평리조트 공식, 일성콘도 공식 (2026-05 검색 기준)
+  const roomTypes = {
+    'sono.소노펠리체': ['실버 스위트', '골드 스위트', '골드 스위트 디럭스', '로얄 스위트', '프레지덴셜 단층', '프레지덴셜 복층', '풀빌라', '기타 (비고에 명시)'],
+    'sono.쏠비치': ['호텔 디럭스', '호텔 스위트', '빌라 단층', '빌라 복층', '빌라 풀빌라', '빌라 루프탑', '빌라 펫동반', '기타 (비고에 명시)'],
+    'sono.소노캄': ['디럭스', '스위트', '스위트 프리미어', '패밀리', '오션뷰 디럭스', '콘도형 (취사)', '호텔형 (클린)', '기타 (비고에 명시)'],
+    'sono.소노벨': ['패밀리 스탠다드', '패밀리 디럭스', '패밀리 파크뷰', '슈페리어 트윈', '스위트', '스위트 파크뷰', '기타 (비고에 명시)'],
+    'sono.소노문': ['디럭스', '스위트', '오션뷰 스위트', '기타 (비고에 명시)'],
+    '한화리조트': ['디럭스', '디럭스 (키즈룸)', '디럭스 (펫룸)', '스위트', '로얄', '프리미어 스위트', '플래티넘', '기타 (비고에 명시)'],
+    '리솜리조트': ['디럭스', '스위트', '풀빌라', '오션뷰 디럭스', '오션뷰 스위트', '기타 (비고에 명시)'],
+    '용평리조트': ['스탠다드 호텔', '디럭스 호텔', '스위트', '콘도 25평형', '콘도 35평형', '콘도 50평형', '콘도 65평형 이상', '기타 (비고에 명시)'],
+    '일성리조트': ['20평형 (4인)', '28평형 (5인)', '34평형 (7인)', '40평형 (8인)', '45평형 (8인)', '기타 (비고에 명시)']
+  };
+
+  function getRoomOptions(resort, brand) {
+    if (resort === '소노리조트') {
+      return roomTypes['sono.' + brand] || ['기타 (비고에 명시)'];
+    }
+    return roomTypes[resort] || ['기타 (비고에 명시)'];
+  }
+
+  // 리조트별 지점 목록 평면화 (소노는 5개 브랜드의 모든 지점이 "브랜드 지점" 형식으로 합쳐짐)
+  function getResortBranches(resort) {
+    const data = resorts[resort];
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    const result = [];
+    for (const [brand, list] of Object.entries(data)) {
+      list.forEach(b => result.push(`${brand} ${b}`));
+    }
+    return result;
+  }
+
+  // 소노 "브랜드 지점" 텍스트에서 브랜드와 지점 분리
+  function parseResortBranch(resort, region) {
+    if (resort !== '소노리조트') return { brand: null, regionOnly: region };
+    const brands = Object.keys(resorts['소노리조트']);
+    for (const b of brands) {
+      if (region.startsWith(b + ' ')) {
+        return { brand: b, regionOnly: region.substring(b.length + 1) };
+      }
+    }
+    return { brand: null, regionOnly: region };
+  }
+
+  // ===== localStorage 기반 신청 이력 =====
+  const STORE = 'chongmu_requests_v1';
+  const NAME_STORE = 'chongmu_user_names_v1';
+
+  const loadRequests = () => JSON.parse(localStorage.getItem(STORE) || '[]');
+  const saveRequests = (arr) => localStorage.setItem(STORE, JSON.stringify(arr));
+  const loadNames = () => JSON.parse(localStorage.getItem(NAME_STORE) || '{}');
+  const saveNames = (obj) => localStorage.setItem(NAME_STORE, JSON.stringify(obj));
+
+  // 저장된 한자명/영문명 복원
+  const savedNames = loadNames();
+  if (savedNames[user.empId]) {
+    user.nameHanja = savedNames[user.empId].hanja || '';
+    user.nameEnglish = savedNames[user.empId].english || '';
+  }
+
+  const newReqId = () => {
+    const d = new Date();
+    const ymd = d.toISOString().slice(0,10).replace(/-/g,'');
+    const seq = String(loadRequests().length + 1).padStart(3,'0');
+    return `REQ-${ymd}-${seq}`;
+  };
+
+  // ===== 화면 라우팅 =====
+  const main = document.getElementById('main');
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => navigate(item.dataset.view));
+  });
+  const navigate = (view) => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+    if (view === 'home') renderHome();
+    else if (view === 'card') renderCardForm();
+    else if (view === 'flower') renderFlowerForm();
+    else if (view === 'flight') renderFlightForm();
+    else if (view === 'condo') renderCondoForm();
+    else if (view === 'history') renderHistory();
+  };
+
+  // ===== 홈 화면 =====
+  const renderHome = () => {
+    const recent = loadRequests().slice(-3).reverse();
+    main.innerHTML = `
+      <div class="greeting">
+        <h1>안녕하세요, ${user.name} ${user.position}님</h1>
+        <p>총무팀 발주가 필요하신가요? 아래에서 종류를 선택해 주세요.</p>
+      </div>
+      <div class="request-grid">
+        <div class="request-card" onclick="navigate('card')">
+          <div class="icon icon-card">💳</div>
+          <div class="title">명함 신청</div>
+          <div class="desc">A형(배그림 없음) / B형(배그림 있음)</div>
+        </div>
+        <div class="request-card" onclick="navigate('flower')">
+          <div class="icon icon-flower">💐</div>
+          <div class="title">경조·축하 화환</div>
+          <div class="desc">결혼·장례·승진난·거래처 이전</div>
+        </div>
+        <div class="request-card" onclick="navigate('flight')">
+          <div class="icon icon-flight">✈️</div>
+          <div class="title">항공권 발권</div>
+          <div class="desc">국제선·국내선 / 왕복·편도</div>
+        </div>
+        <div class="request-card" onclick="navigate('condo')">
+          <div class="icon icon-condo">🏖️</div>
+          <div class="title">리조트 예약</div>
+          <div class="desc">소노·한화·리솜·용평·일성</div>
+        </div>
+      </div>
+      <div class="recent-section">
+        <h2>최근 신청 내역 <span class="more" onclick="navigate('history')">전체 보기 →</span></h2>
+        <div class="recent-list">
+          ${recent.length === 0
+            ? '<div class="empty-state">아직 신청 내역이 없습니다.</div>'
+            : recent.map(r => `
+                <div class="recent-item clickable" onclick="openMyDetail('${r.id}')">
+                  <div class="info">
+                    <span class="type-badge badge-${r.typeKey}">${r.typeLabel}</span>
+                    <span class="summary">${r.summary}</span>
+                  </div>
+                  <span class="status-badge status-${r.statusKey}">${r.statusLabel}</span>
+                </div>
+              `).join('')
+          }
+        </div>
+      </div>
+    `;
+  };
+
+  // ===== 명함 신청 화면 =====
+  const renderCardForm = () => {
+    main.innerHTML = `
+      <h1>명함 신청</h1>
+      <p class="page-sub">A형(배그림 없음)·B형(배그림 있음) 중 선택해 주세요. 두 가지 모두 신청 가능합니다.</p>
+      <div class="card">
+        <div class="form-section">
+          <h3>주문 정보</h3>
+          <div class="field">
+            <label>주문 유형<span class="required">*</span></label>
+            <div>
+              <div class="check-group">
+                <label><input type="checkbox" id="cardA"> A형 1통 (배그림 없음)</label>
+                <label><input type="checkbox" id="cardB"> B형 1통 (배그림 있음)</label>
+              </div>
+              <div class="hint">A형: 앞면 한문/한글, 뒷면 영문 · B형: 앞면 한글+한자+영문, 뒷면 배그림</div>
+            </div>
+          </div>
+          <div class="field" id="aFrontField" style="display:none">
+            <label>A형 앞면 표기<span class="required">*</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="aFront" value="hanja"> 한문(漢字)</label>
+              <label><input type="radio" name="aFront" value="hangul"> 한글</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>인쇄될 정보</h3>
+          <div class="field">
+            <label>성명(한글)</label>
+            <input type="text" class="readonly" value="${user.name}" readonly>
+          </div>
+          <div class="field" id="hanjaField" style="display:none">
+            <label>성명(한자)<span class="required">*</span></label>
+            <div>
+              <input type="text" id="hanjaInput" value="${user.nameHanja}" placeholder="예: 鄭眞熹">
+              <div class="hint">처음 한 번만 입력하시면 다음 신청부터는 자동으로 채워집니다.</div>
+            </div>
+          </div>
+          <div class="field" id="englishField" style="display:none">
+            <label>성명(영문)<span class="required">*</span></label>
+            <div>
+              <input type="text" id="englishInput" value="${user.nameEnglish}" placeholder="예: Jung Jin-Hee">
+              <div class="hint">처음 한 번만 입력하시면 다음 신청부터는 자동으로 채워집니다.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>소속</label>
+            <input type="text" class="readonly" value="${user.company}" readonly>
+          </div>
+          <div class="field">
+            <label>팀명</label>
+            <input type="text" class="readonly" value="${user.department}" readonly>
+          </div>
+          <div class="field">
+            <label>직급</label>
+            <input type="text" class="readonly" value="${user.position}" readonly>
+          </div>
+          <div class="field">
+            <label>전화번호</label>
+            <input type="text" class="readonly" value="${user.officePhone}" readonly>
+          </div>
+          <div class="field">
+            <label>팩스번호</label>
+            <input type="text" class="readonly" value="${user.fax}" readonly>
+          </div>
+          <div class="field">
+            <label>핸드폰</label>
+            <input type="text" class="readonly" value="${user.mobile}" readonly>
+          </div>
+          <div class="field">
+            <label>이메일</label>
+            <input type="text" class="readonly" value="${user.email}" readonly>
+          </div>
+          <div class="field">
+            <label>비고</label>
+            <textarea id="cardMemo" placeholder="특이사항이 있다면 적어주세요"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="navigate('home')">취소</button>
+          <button class="btn btn-primary" onclick="submitCard()">신청하기</button>
+        </div>
+      </div>
+    `;
+
+    // 조건부 필드 toggle
+    const toggleCardFields = () => {
+      const a = document.getElementById('cardA').checked;
+      const b = document.getElementById('cardB').checked;
+      const aFront = document.querySelector('input[name="aFront"]:checked')?.value;
+      document.getElementById('aFrontField').style.display = a ? 'grid' : 'none';
+      const needHanja = (a && aFront === 'hanja') || b;
+      const needEnglish = a || b;
+      document.getElementById('hanjaField').style.display = needHanja ? 'grid' : 'none';
+      document.getElementById('englishField').style.display = needEnglish ? 'grid' : 'none';
+    };
+    document.getElementById('cardA').addEventListener('change', toggleCardFields);
+    document.getElementById('cardB').addEventListener('change', toggleCardFields);
+    document.querySelectorAll('input[name="aFront"]').forEach(r => r.addEventListener('change', toggleCardFields));
+  };
+
+  // 명함 제출
+  window.submitCard = () => {
+    const a = document.getElementById('cardA').checked;
+    const b = document.getElementById('cardB').checked;
+    if (!a && !b) { alert('A형 또는 B형 중 하나 이상을 선택해 주세요.'); return; }
+
+    const aFront = document.querySelector('input[name="aFront"]:checked')?.value;
+    if (a && !aFront) { alert('A형 앞면 표기(한문/한글)를 선택해 주세요.'); return; }
+
+    const hanja = document.getElementById('hanjaInput')?.value.trim() || '';
+    const english = document.getElementById('englishInput')?.value.trim() || '';
+    const needHanja = (a && aFront === 'hanja') || b;
+    const needEnglish = a || b;
+    if (needHanja && !hanja) { alert('한자명을 입력해 주세요.'); return; }
+    if (needEnglish && !english) { alert('영문명을 입력해 주세요.'); return; }
+
+    // 이름 저장 (재사용)
+    if (hanja || english) {
+      const all = loadNames();
+      all[user.empId] = { hanja, english };
+      saveNames(all);
+      user.nameHanja = hanja; user.nameEnglish = english;
+    }
+
+    const types = [];
+    if (a) types.push(`A형(${aFront === 'hanja' ? '한문' : '한글'})`);
+    if (b) types.push('B형');
+
+    const reqId = newReqId();
+    const req = {
+      id: reqId,
+      typeKey: 'card',
+      typeLabel: '명함',
+      summary: `${types.join(' + ')} · ${user.name} ${user.position}`,
+      statusKey: 'pending',
+      statusLabel: '대기',
+      createdAt: new Date().toISOString(),
+      data: {
+        types, hanja, english, memo: document.getElementById('cardMemo').value
+      }
+    };
+    const all = loadRequests();
+    all.push(req);
+    saveRequests(all);
+    showSuccess(reqId);
+  };
+
+  // ===== 경조·축하 화환 화면 =====
+  const senderOptions = [
+    '장금상선 정태순 회장',
+    '장금상선 금창원 대표이사',
+    '흥아라인 구현철 대표이사',
+    '장금상선 임직원 일동',
+    '흥아라인 임직원 일동'
+  ];
+
+  const renderFlowerForm = () => {
+    main.innerHTML = `
+      <h1>경조·축하 화환 신청</h1>
+      <p class="page-sub">결혼·장례·승진·거래처 이전 등 경조 상황에 맞는 화환을 거래 꽃집에 자동으로 발주합니다.</p>
+      <div class="card">
+        <div class="form-section">
+          <h3>발송 정보</h3>
+          <div class="field">
+            <label>구분<span class="required">*</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="flowerType" value="wedding"> 화환 (결혼식)</label>
+              <label><input type="radio" name="flowerType" value="funeral"> 조화 (장례식)</label>
+              <label><input type="radio" name="flowerType" value="promotion"> 승진난</label>
+              <label><input type="radio" name="flowerType" value="move"> 거래처 이전</label>
+            </div>
+          </div>
+          <div class="field" id="weddingSideField" style="display:none">
+            <label>결혼식 측<span class="required">*</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="weddingSide" value="신부측"> 신부측</label>
+              <label><input type="radio" name="weddingSide" value="신랑측"> 신랑측</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>발송 명의<span class="required">*</span></label>
+            <select id="senderSelect">
+              <option value="">선택해 주세요</option>
+              ${senderOptions.map(s => `<option value="${s}">${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>요청자</h3>
+          <div class="field">
+            <label>회사·부서</label>
+            <input type="text" class="readonly" value="${user.company} · ${user.department}" readonly>
+          </div>
+          <div class="field">
+            <label>직급·성명</label>
+            <input type="text" class="readonly" value="${user.position} ${user.name}" readonly>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>수신 정보</h3>
+          <div class="field">
+            <label>거래처(회사)<span class="required">*</span></label>
+            <input type="text" id="flowerRecipientCompany" placeholder="예: 제이디항공해운(주)">
+          </div>
+          <div class="field">
+            <label>수신인<span class="required">*</span></label>
+            <input type="text" id="flowerRecipientName" placeholder="예: 변재희 대리">
+          </div>
+          <div class="field">
+            <label>장소<span class="required">*</span></label>
+            <input type="text" id="flowerPlace" placeholder="예: 메리빌리아송도 프리모소르홀 (인천 연수구 송도과학로16번길 33-1)">
+          </div>
+          <div class="field">
+            <label>일자·시간<span class="required">*</span></label>
+            <div class="row-2">
+              <input type="date" id="flowerDate">
+              <input type="time" id="flowerTime">
+            </div>
+          </div>
+          <div class="field">
+            <label>비고</label>
+            <textarea id="flowerMemo" placeholder="특이사항이 있다면 적어주세요"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="navigate('home')">취소</button>
+          <button class="btn btn-primary" onclick="submitFlower()">신청하기</button>
+        </div>
+      </div>
+    `;
+
+    // 결혼식 선택 시 신부측/신랑측 필드 표시
+    document.querySelectorAll('input[name="flowerType"]').forEach(r => {
+      r.addEventListener('change', e => {
+        const isWedding = e.target.value === 'wedding';
+        document.getElementById('weddingSideField').style.display = isWedding ? 'grid' : 'none';
+        if (!isWedding) {
+          document.querySelectorAll('input[name="weddingSide"]').forEach(w => w.checked = false);
+        }
+      });
+    });
+  };
+
+  window.submitFlower = () => {
+    const type = document.querySelector('input[name="flowerType"]:checked')?.value;
+    if (!type) { alert('구분을 선택해 주세요.'); return; }
+    let weddingSide = null;
+    if (type === 'wedding') {
+      weddingSide = document.querySelector('input[name="weddingSide"]:checked')?.value;
+      if (!weddingSide) { alert('신부측 또는 신랑측을 선택해 주세요.'); return; }
+    }
+    const sender = document.getElementById('senderSelect').value;
+    if (!sender) { alert('발송 명의를 선택해 주세요.'); return; }
+    const company = document.getElementById('flowerRecipientCompany').value.trim();
+    const recipient = document.getElementById('flowerRecipientName').value.trim();
+    const place = document.getElementById('flowerPlace').value.trim();
+    const date = document.getElementById('flowerDate').value;
+    const time = document.getElementById('flowerTime').value;
+    if (!company || !recipient || !place || !date || !time) {
+      alert('필수 입력 항목을 모두 채워주세요.');
+      return;
+    }
+    const typeLabelMap = { wedding: '결혼', funeral: '장례', promotion: '승진', move: '이전' };
+    const typeDisplay = type === 'wedding' ? `${typeLabelMap[type]}(${weddingSide})` : typeLabelMap[type];
+    const reqId = newReqId();
+    const req = {
+      id: reqId,
+      typeKey: 'flower',
+      typeLabel: '경조·축하',
+      summary: `${typeDisplay} · ${recipient} (${company}) · ${date}`,
+      statusKey: 'pending',
+      statusLabel: '대기',
+      createdAt: new Date().toISOString(),
+      data: { type, weddingSide, sender, company, recipient, place, date, time, memo: document.getElementById('flowerMemo').value }
+    };
+    const all = loadRequests();
+    all.push(req);
+    saveRequests(all);
+    showSuccess(reqId);
+  };
+
+  // ===== 항공권 화면 =====
+  let passengerSeq = 0;
+  let pendingFlightOrderFile = null;
+  const renderFlightForm = () => {
+    passengerSeq = 0;
+    pendingFlightOrderFile = null;
+    main.innerHTML = `
+      <h1>항공권 발권 신청</h1>
+      <p class="page-sub">국제선·국내선 모두 신청 가능합니다. 항공편 정보를 미리 확인 후 입력해 주세요.</p>
+      <div class="card">
+        <div class="form-section">
+          <h3>여정 정보</h3>
+          <div class="field">
+            <label>구분<span class="required">*</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="flightType" value="intl" checked> 국제선</label>
+              <label><input type="radio" name="flightType" value="domestic"> 국내선</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>여정 유형<span class="required">*</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="tripType" value="round" checked> 왕복</label>
+              <label><input type="radio" name="tripType" value="oneway"> 편도</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>탑승자</h3>
+          <div id="passengerList"></div>
+          <button type="button" class="add-row" onclick="addPassenger()">+ 탑승자 추가</button>
+        </div>
+
+        <div class="form-section">
+          <h3>출국편</h3>
+          <div class="flight-block">
+            <div class="field"><label>항공사<span class="required">*</span></label><input type="text" id="outAirline" placeholder="예: 대한항공"></div>
+            <div class="field"><label>편명<span class="required">*</span></label><input type="text" id="outFlight" placeholder="예: KE001"></div>
+            <div class="field"><label>출발지<span class="required">*</span></label><input type="text" id="outFrom" placeholder="예: 인천(ICN)"></div>
+            <div class="field"><label>도착지<span class="required">*</span></label><input type="text" id="outTo" placeholder="예: 도쿄/나리타(NRT)"></div>
+            <div class="field"><label>일시<span class="required">*</span></label><div class="row-2"><input type="date" id="outDate"><input type="time" id="outTime"></div></div>
+          </div>
+        </div>
+
+        <div class="form-section" id="returnSection">
+          <h3>귀국편</h3>
+          <div class="flight-block" id="returnBlock">
+            <div class="field"><label>항공사<span class="required">*</span></label><input type="text" id="retAirline" placeholder="예: 대한항공"></div>
+            <div class="field"><label>편명<span class="required">*</span></label><input type="text" id="retFlight" placeholder="예: KE002"></div>
+            <div class="field"><label>출발지<span class="required">*</span></label><input type="text" id="retFrom" placeholder="예: 도쿄/나리타(NRT)"></div>
+            <div class="field"><label>도착지<span class="required">*</span></label><input type="text" id="retTo" placeholder="예: 인천(ICN)"></div>
+            <div class="field"><label>일시<span class="required">*</span></label><div class="row-2"><input type="date" id="retDate"><input type="time" id="retTime"></div></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>출장명령서</h3>
+          <div class="field">
+            <label>승인 파일<span class="required">*</span></label>
+            <div>
+              <input type="file" id="orderFile" accept=".pdf,.png,.jpg,.jpeg,.hwp,.doc,.docx">
+              <div class="hint">결재 완료된 출장명령서를 업로드해 주세요. (PDF · 이미지 · 한글 · Word 가능)</div>
+              <div id="orderFileInfo" style="margin-top:8px;font-size:12px;color:#475569;display:none"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>기타</h3>
+          <div class="field">
+            <label>비고</label>
+            <textarea id="flightMemo" placeholder="좌석 선호, 식사 옵션 등 특이사항"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="navigate('home')">취소</button>
+          <button class="btn btn-primary" onclick="submitFlight()">신청하기</button>
+        </div>
+      </div>
+    `;
+    // 본인 자동 추가
+    addPassenger(user.name, user.nameEnglish);
+
+    // 편도 시 귀국편 비활성
+    document.querySelectorAll('input[name="tripType"]').forEach(r => r.addEventListener('change', e => {
+      const oneway = e.target.value === 'oneway';
+      document.getElementById('returnBlock').classList.toggle('disabled', oneway);
+    }));
+
+    // 출장명령서 파일 선택
+    document.getElementById('orderFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      const info = document.getElementById('orderFileInfo');
+      if (!file) {
+        pendingFlightOrderFile = null;
+        info.style.display = 'none';
+        return;
+      }
+      pendingFlightOrderFile = { name: file.name, size: file.size, type: file.type };
+      const sizeText = file.size < 1024*1024
+        ? (file.size/1024).toFixed(1) + ' KB'
+        : (file.size/1024/1024).toFixed(2) + ' MB';
+      info.innerHTML = `📎 <b>${file.name}</b> · ${sizeText} · 업로드 준비됨`;
+      info.style.display = 'block';
+    });
+  };
+
+  window.addPassenger = (kor = '', eng = '') => {
+    passengerSeq++;
+    const seq = passengerSeq;
+    const div = document.createElement('div');
+    div.className = 'passenger';
+    div.dataset.seq = seq;
+    div.innerHTML = `
+      <span class="num">${seq}</span>
+      <input type="text" placeholder="국문 성명" value="${kor}" class="pKor">
+      <input type="text" placeholder="영문 성명 (여권명)" value="${eng}" class="pEng">
+      <button type="button" class="del" onclick="this.parentElement.remove(); renumberPassengers();">삭제</button>
+    `;
+    document.getElementById('passengerList').appendChild(div);
+  };
+  window.renumberPassengers = () => {
+    document.querySelectorAll('#passengerList .passenger').forEach((p, i) => {
+      p.querySelector('.num').textContent = i + 1;
+    });
+  };
+
+  window.submitFlight = () => {
+    const type = document.querySelector('input[name="flightType"]:checked').value;
+    const trip = document.querySelector('input[name="tripType"]:checked').value;
+    const passengers = [...document.querySelectorAll('#passengerList .passenger')].map(p => ({
+      kor: p.querySelector('.pKor').value.trim(),
+      eng: p.querySelector('.pEng').value.trim()
+    })).filter(p => p.kor || p.eng);
+    if (passengers.length === 0) { alert('탑승자를 한 명 이상 추가해 주세요.'); return; }
+    if (passengers.some(p => !p.kor || !p.eng)) { alert('탑승자의 국문·영문 성명을 모두 입력해 주세요.'); return; }
+
+    const getF = (prefix) => ({
+      airline: document.getElementById(prefix + 'Airline').value.trim(),
+      flight: document.getElementById(prefix + 'Flight').value.trim(),
+      from: document.getElementById(prefix + 'From').value.trim(),
+      to: document.getElementById(prefix + 'To').value.trim(),
+      date: document.getElementById(prefix + 'Date').value,
+      time: document.getElementById(prefix + 'Time').value
+    });
+    const out = getF('out');
+    if (Object.values(out).some(v => !v)) { alert('출국편 정보를 모두 입력해 주세요.'); return; }
+
+    let ret = null;
+    if (trip === 'round') {
+      ret = getF('ret');
+      if (Object.values(ret).some(v => !v)) { alert('귀국편 정보를 모두 입력해 주세요.'); return; }
+    }
+
+    if (!pendingFlightOrderFile) { alert('출장명령서 승인 파일을 업로드해 주세요.'); return; }
+
+    const reqId = newReqId();
+    const summary = `${type === 'intl' ? '국제' : '국내'} ${trip === 'round' ? '왕복' : '편도'} · ${out.from}→${out.to} · ${passengers[0].kor}${passengers.length > 1 ? ` 외 ${passengers.length - 1}명` : ''}`;
+    const req = {
+      id: reqId,
+      typeKey: 'flight',
+      typeLabel: '항공권',
+      summary,
+      statusKey: 'pending',
+      statusLabel: '대기',
+      createdAt: new Date().toISOString(),
+      data: { type, trip, passengers, out, ret, orderFile: pendingFlightOrderFile, memo: document.getElementById('flightMemo').value }
+    };
+    const all = loadRequests();
+    all.push(req);
+    saveRequests(all);
+    showSuccess(reqId);
+  };
+
+  // ===== 콘도 신청 화면 =====
+  const renderCondoForm = () => {
+    main.innerHTML = `
+      <h1>리조트 신청</h1>
+      <p class="page-sub">사내 제휴 리조트를 신청합니다. 리조트와 지점을 선택해 주세요.</p>
+      <div class="notice-box">
+        <span class="icon">💡</span>
+        <div>리조트 예약 시 각 리조트 홈페이지에서 <b>희망하는 일정과 객실 유무를 확인</b>하시고 예약 신청 하시기 바랍니다.</div>
+      </div>
+      <div class="card">
+        <div class="form-section">
+          <h3>리조트 정보</h3>
+          <div class="field">
+            <label>요청 리조트<span class="required">*</span></label>
+            <select id="resortSelect">
+              <option value="">선택해 주세요</option>
+              ${Object.keys(resorts).map(r => `<option value="${r}">${r}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>희망 지역<span class="required">*</span></label>
+            <div>
+              <input type="text" id="regionSearch" placeholder="먼저 리조트를 선택해 주세요" disabled list="regionList" autocomplete="off">
+              <datalist id="regionList"></datalist>
+              <div class="hint">리조트(및 소노 브랜드) 선택 후 지점명을 입력하면 자동완성됩니다.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>객실 타입<span class="required">*</span></label>
+            <div>
+              <select id="roomTypeSelect" disabled>
+                <option value="">먼저 지점을 선택해 주세요</option>
+              </select>
+              <div class="hint">희망 객실이 없거나 변동이 있을 수 있으니 비고에 우선순위·인원·세부 요청을 함께 적어주세요.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>숙박 일정</h3>
+          <div class="field">
+            <label>체크인<span class="required">*</span></label>
+            <input type="date" id="condoCheckin">
+          </div>
+          <div class="field">
+            <label>체크아웃<span class="required">*</span></label>
+            <input type="date" id="condoCheckout">
+          </div>
+          <div class="field">
+            <label>비고</label>
+            <textarea id="condoMemo" placeholder="객실 타입 선호, 인원 수, 동반자 정보 등 특이사항"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>요청자</h3>
+          <div class="field">
+            <label>회사·부서</label>
+            <input type="text" class="readonly" value="${user.company} · ${user.department}" readonly>
+          </div>
+          <div class="field">
+            <label>직급·성명</label>
+            <input type="text" class="readonly" value="${user.position} ${user.name}" readonly>
+          </div>
+          <div class="field">
+            <label>연락처</label>
+            <input type="text" class="readonly" value="${user.mobile}" readonly>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="navigate('home')">취소</button>
+          <button class="btn btn-primary" onclick="submitCondo()">신청하기</button>
+        </div>
+      </div>
+    `;
+
+    // 리조트 선택 시 지역 옵션 갱신 (소노는 5개 브랜드의 모든 지점이 평면 리스트로 표시)
+    document.getElementById('resortSelect').addEventListener('change', e => {
+      const resort = e.target.value;
+      const regionSearch = document.getElementById('regionSearch');
+      const regionList = document.getElementById('regionList');
+      regionSearch.value = '';
+
+      if (!resort) {
+        regionSearch.disabled = true;
+        regionSearch.placeholder = '먼저 리조트를 선택해 주세요';
+        regionList.innerHTML = '';
+        return;
+      }
+
+      regionSearch.disabled = false;
+      regionSearch.placeholder = `${resort} 지점명을 입력하거나 클릭해서 선택`;
+      regionList.innerHTML = getResortBranches(resort).map(r => `<option value="${r}"></option>`).join('');
+    });
+
+    // 지점 변경 시 객실 타입 옵션 갱신
+    function resetRoomSelect() {
+      const roomSelect = document.getElementById('roomTypeSelect');
+      roomSelect.disabled = true;
+      roomSelect.innerHTML = '<option value="">먼저 지점을 선택해 주세요</option>';
+    }
+    function updateRoomOptions() {
+      const resort = document.getElementById('resortSelect').value;
+      const region = document.getElementById('regionSearch').value.trim();
+      const roomSelect = document.getElementById('roomTypeSelect');
+
+      if (!resort || !region) { resetRoomSelect(); return; }
+      const branches = getResortBranches(resort);
+      if (!branches.includes(region)) { resetRoomSelect(); return; }
+
+      let brand = null;
+      if (resort === '소노리조트') {
+        brand = parseResortBranch(resort, region).brand;
+      }
+
+      const options = getRoomOptions(resort, brand);
+      roomSelect.disabled = false;
+      roomSelect.innerHTML = '<option value="">선택해 주세요</option>' +
+        options.map(o => `<option value="${o}">${o}</option>`).join('');
+    }
+    document.getElementById('regionSearch').addEventListener('input', updateRoomOptions);
+    document.getElementById('regionSearch').addEventListener('change', updateRoomOptions);
+    document.getElementById('resortSelect').addEventListener('change', resetRoomSelect);
+  };
+
+  window.submitCondo = () => {
+    const resort = document.getElementById('resortSelect').value;
+    if (!resort) { alert('요청 리조트를 선택해 주세요.'); return; }
+
+    const regionInput = document.getElementById('regionSearch').value.trim();
+    if (!regionInput) { alert('희망 지역을 선택해 주세요.'); return; }
+
+    const branches = getResortBranches(resort);
+    if (!branches.includes(regionInput)) {
+      alert('해당 리조트의 지점 중에서 선택해 주세요.');
+      return;
+    }
+
+    const parsed = parseResortBranch(resort, regionInput);
+    const brand = parsed.brand;
+    const region = parsed.regionOnly;
+
+    const roomType = document.getElementById('roomTypeSelect').value;
+    if (!roomType) { alert('객실 타입을 선택해 주세요.'); return; }
+
+    const checkin = document.getElementById('condoCheckin').value;
+    const checkout = document.getElementById('condoCheckout').value;
+    if (!checkin || !checkout) { alert('체크인·체크아웃 날짜를 입력해 주세요.'); return; }
+    if (checkout <= checkin) { alert('체크아웃은 체크인 다음날 이후여야 합니다.'); return; }
+
+    const nights = Math.round((new Date(checkout) - new Date(checkin)) / 86400000);
+    const reqId = newReqId();
+    const displayPlace = brand ? `${resort} (${brand}) ${region}` : `${resort} ${region}`;
+    const req = {
+      id: reqId,
+      typeKey: 'condo',
+      typeLabel: '리조트',
+      summary: `${displayPlace} · ${roomType} · ${checkin} ~ ${checkout} (${nights}박)`,
+      statusKey: 'pending',
+      statusLabel: '대기',
+      createdAt: new Date().toISOString(),
+      requesterName: user.name,
+      requesterMobile: user.mobile,
+      data: { resort, brand, region, roomType, checkin, checkout, nights, memo: document.getElementById('condoMemo').value }
+    };
+    const all = loadRequests();
+    all.push(req);
+    saveRequests(all);
+    showSuccess(reqId);
+  };
+
+  // ===== 내 신청 이력 =====
+  const renderHistory = () => {
+    const all = loadRequests().slice().reverse();
+    main.innerHTML = `
+      <h1>내 신청 이력</h1>
+      <p class="page-sub">최근 신청한 내역과 진행 상태를 확인할 수 있습니다.</p>
+      <div class="card" style="padding:0; overflow:hidden;">
+        ${all.length === 0
+          ? '<div class="empty-state">아직 신청 내역이 없습니다.<br>홈에서 신청해 보세요.</div>'
+          : `
+            <table class="history-table">
+              <thead><tr>
+                <th>신청번호</th><th>유형</th><th>요약</th><th>신청일시</th><th>상태</th>
+              </tr></thead>
+              <tbody>
+                ${all.map(r => `
+                  <tr onclick="openMyDetail('${r.id}')">
+                    <td style="font-family:Consolas,monospace;color:#1e3a5f">${r.id}</td>
+                    <td><span class="type-badge badge-${r.typeKey}">${r.typeLabel}</span></td>
+                    <td>${r.summary}</td>
+                    <td>${new Date(r.createdAt).toLocaleString('ko-KR')}</td>
+                    <td><span class="status-badge status-${r.statusKey}">${r.statusLabel}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `}
+      </div>
+    `;
+  };
+
+  // ===== 신청 완료 모달 =====
+  const showSuccess = (reqId) => {
+    document.getElementById('newReqId').textContent = reqId;
+    document.getElementById('successModal').classList.add('show');
+  };
+  window.closeModal = () => {
+    document.getElementById('successModal').classList.remove('show');
+    navigate('home');
+  };
+
+  // ===== 내 신청 상세 보기 =====
+  function renderMyDetailFields(req) {
+    if (req.typeKey === 'card') {
+      return `<div class="detail-grid">
+        <div class="lbl">주문 유형</div><div class="val">${req.data.types.join(', ')}</div>
+        <div class="lbl">한자 성명</div><div class="val">${req.data.hanja || '-'}</div>
+        <div class="lbl">영문 성명</div><div class="val">${req.data.english || '-'}</div>
+        <div class="lbl">비고</div><div class="val">${req.data.memo || '-'}</div>
+      </div>`;
+    }
+    if (req.typeKey === 'flower') {
+      const tMap = { wedding: '화환(결혼식)', funeral: '조화(장례식)', promotion: '승진난', move: '거래처 이전' };
+      return `<div class="detail-grid">
+        <div class="lbl">구분</div><div class="val">${tMap[req.data.type] || ''}${req.data.weddingSide ? ` · ${req.data.weddingSide}` : ''}</div>
+        <div class="lbl">발송 명의</div><div class="val">${req.data.sender}</div>
+        <div class="lbl">거래처</div><div class="val">${req.data.company}</div>
+        <div class="lbl">수신인</div><div class="val">${req.data.recipient}</div>
+        <div class="lbl">장소</div><div class="val">${req.data.place}</div>
+        <div class="lbl">일시</div><div class="val">${req.data.date} ${req.data.time}</div>
+        <div class="lbl">비고</div><div class="val">${req.data.memo || '-'}</div>
+      </div>`;
+    }
+    if (req.typeKey === 'flight') {
+      const passengers = req.data.passengers.map(p => `${p.kor} (${p.eng})`).join(', ');
+      const ret = req.data.ret ? `<div class="lbl">귀국편</div><div class="val">${req.data.ret.airline} ${req.data.ret.flight} · ${req.data.ret.from} → ${req.data.ret.to} · ${req.data.ret.date} ${req.data.ret.time}</div>` : '';
+      const orderFile = req.data.orderFile ? `<div class="lbl">출장명령서</div><div class="val">📎 ${req.data.orderFile.name}</div>` : '';
+      return `<div class="detail-grid">
+        <div class="lbl">구분</div><div class="val">${req.data.type === 'intl' ? '국제선' : '국내선'} / ${req.data.trip === 'round' ? '왕복' : '편도'}</div>
+        <div class="lbl">탑승자</div><div class="val">${passengers}</div>
+        <div class="lbl">출국편</div><div class="val">${req.data.out.airline} ${req.data.out.flight} · ${req.data.out.from} → ${req.data.out.to} · ${req.data.out.date} ${req.data.out.time}</div>
+        ${ret}
+        ${orderFile}
+        <div class="lbl">비고</div><div class="val">${req.data.memo || '-'}</div>
+      </div>`;
+    }
+    if (req.typeKey === 'condo') {
+      return `<div class="detail-grid">
+        <div class="lbl">리조트</div><div class="val">${req.data.resort}${req.data.brand ? ` (${req.data.brand})` : ''}</div>
+        <div class="lbl">지점</div><div class="val">${req.data.region}</div>
+        <div class="lbl">객실 타입</div><div class="val">${req.data.roomType || '-'}</div>
+        <div class="lbl">체크인</div><div class="val">${req.data.checkin}</div>
+        <div class="lbl">체크아웃</div><div class="val">${req.data.checkout} (${req.data.nights}박)</div>
+        <div class="lbl">비고</div><div class="val">${req.data.memo || '-'}</div>
+      </div>`;
+    }
+    return '';
+  }
+
+  function renderMyTimeline(req) {
+    const items = [
+      { stage: 'created', at: req.createdAt, label: '신청 접수', who: '본인' }
+    ];
+    if (req.approvedAt) items.push({ stage: 'approved', at: req.approvedAt, label: '담당자 승인 · 거래처 발송됨', who: '총무팀' });
+    if (req.completedAt) items.push({ stage: 'completed', at: req.completedAt, label: '거래처 결과물 수령 · 완료', who: '거래처' });
+    if (req.rejectedAt) items.push({ stage: 'rejected', at: req.rejectedAt, label: `반려 (${req.rejectReason || ''})`, who: '담당자' });
+
+    return `<div class="timeline">
+      ${items.map((item, idx) => {
+        let cls = 'done';
+        if (item.stage === 'rejected') cls = 'rejected';
+        else if (idx === items.length - 1 && req.statusKey === 'progress') cls = 'current';
+        return `<div class="timeline-item ${cls}">
+          <div class="ti-label">${item.label}</div>
+          <div class="ti-meta">${new Date(item.at).toLocaleString('ko-KR')} · ${item.who}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  window.openMyDetail = (id) => {
+    const req = loadRequests().find(r => r.id === id);
+    if (!req) return;
+
+    document.getElementById('myDetailTitle').innerHTML =
+      `<span class="type-badge badge-${req.typeKey}">${req.typeLabel}</span> <span style="font-family:Consolas,monospace">${req.id}</span> <span class="status-badge status-${req.statusKey}">${req.statusLabel}</span>`;
+    document.getElementById('myDetailSub').textContent =
+      `신청일시: ${new Date(req.createdAt).toLocaleString('ko-KR')}`;
+
+    let body = '';
+    if (req.statusKey === 'rejected') {
+      body += `<div class="reject-reason"><div class="label">반려 사유</div>${req.rejectReason || '(사유 없음)'}</div>`;
+    }
+    body += `<div class="section-label">신청 내용</div>` + renderMyDetailFields(req);
+    body += `<div class="section-label">진행 상황</div>` + renderMyTimeline(req);
+
+    if (req.statusKey === 'done') {
+      body += `<div class="section-label">완료 결과</div>`;
+      if (req.result) body += `<div class="result-card">${req.result}</div>`;
+      if (req.attachments && req.attachments.length > 0) {
+        body += `<div style="margin-top:12px;color:#475569;font-size:12px;font-weight:600">📎 첨부 파일 ${req.attachments.length}개</div>`;
+        body += `<div class="attachment-grid">`;
+        req.attachments.forEach(att => {
+          const isImg = att.dataUrl && att.type && att.type.startsWith('image/');
+          const sizeText = att.size < 1024*1024
+            ? (att.size/1024).toFixed(1) + ' KB'
+            : (att.size/1024/1024).toFixed(2) + ' MB';
+          if (isImg) {
+            body += `<a class="att-item" href="${att.dataUrl}" target="_blank" download="${att.name}">
+              <img src="${att.dataUrl}" alt="${att.name}">
+              <div class="att-name">${att.name}<span class="att-size">${sizeText}</span></div>
+            </a>`;
+          } else {
+            body += `<div class="att-item">
+              <div class="att-icon">📄</div>
+              <div class="att-name">${att.name}<span class="att-size">${sizeText}</span></div>
+            </div>`;
+          }
+        });
+        body += `</div>`;
+      }
+    }
+
+    document.getElementById('myDetailBody').innerHTML = body;
+    document.getElementById('myDetailModal').classList.add('show');
+  };
+
+  window.closeMyDetail = () => {
+    document.getElementById('myDetailModal').classList.remove('show');
+  };
+
+  // 시작
+  navigate('home');
+</script>
+</body>
+</html>
