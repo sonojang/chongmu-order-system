@@ -1014,15 +1014,19 @@ ${passengers}
     document.getElementById('detailBody').innerHTML = body;
 
     const footer = document.getElementById('detailFooter');
+    const isSono = req.typeKey === 'condo' && req.data.resort === '소노리조트';
     if (req.statusKey === 'pending') {
-      const approveLabel = req.typeKey === 'condo' ? '승인 (리조트 사이트 열기)' : '승인 후 거래처에 발송';
+      const approveLabel = isSono ? '승인 + 봇 예약요청 생성'
+        : (req.typeKey === 'condo' ? '승인 (리조트 사이트 열기)' : '승인 후 거래처에 발송');
       footer.innerHTML = `
         <button class="btn btn-secondary" onclick="closeDetail()">닫기</button>
         <button class="btn btn-reject" onclick="rejectRequest('${req.id}')">반려</button>
         <button class="btn btn-approve" onclick="approveRequest('${req.id}')">${approveLabel}</button>`;
     } else if (req.statusKey === 'progress') {
+      const sonoBtn = isSono ? `<button class="btn btn-secondary" onclick="downloadSonoRequest('${req.id}')">🤖 봇 예약요청 파일 다시 받기</button>` : '';
       footer.innerHTML = `
         <button class="btn btn-secondary" onclick="copyVendorLink('${req.id}')">📋 거래처 링크 복사</button>
+        ${sonoBtn}
         <button class="btn btn-secondary" onclick="closeDetail()">닫기</button>
         <button class="btn btn-complete" onclick="completeRequest('${req.id}')">완료 처리 (수동)</button>`;
     } else {
@@ -1035,10 +1039,64 @@ ${passengers}
     document.getElementById('detailModal').classList.remove('show');
   };
 
+  // 소노 예약봇이 읽을 "예약요청.json" 파일을 생성·다운로드 (날짜·객실은 직원 신청에서 자동)
+  window.downloadSonoRequest = (id) => {
+    const req = loadRequests().find(r => r.id === id);
+    if (!req) return;
+    const payload = {
+      reqId: req.id,
+      resort: req.data.resort,
+      brand: req.data.brand || null,
+      region: req.data.region,
+      roomType: req.data.roomType,
+      checkin: req.data.checkin,
+      checkout: req.data.checkout,
+      nights: req.data.nights,
+      guests: req.data.guests || null,
+      memo: req.data.memo || '',
+      requesterName: req.requesterName || '',
+      requesterMobile: req.requesterMobile || '',
+      payment: '추후결재',
+      createdAt: req.createdAt,
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '예약요청.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(a.href);
+  };
+
   window.approveRequest = (id) => {
     const req = loadRequests().find(r => r.id === id);
     if (!req) return;
-    const resortUrl = req.typeKey === 'condo' ? resortOfficialUrls[req.data.resort] : null;
+    const isSono = req.typeKey === 'condo' && req.data.resort === '소노리조트';
+    const resortUrl = (req.typeKey === 'condo' && !isSono) ? resortOfficialUrls[req.data.resort] : null;
+
+    // ===== 소노리조트: 승인 + 봇 예약요청 파일 생성 =====
+    if (isSono) {
+      if (!confirm(`승인하면 이 신청의 날짜·객실 정보로 "예약요청.json" 파일이 저장됩니다.
+그 파일을 소노 예약봇 폴더에 넣고 봇을 실행하면 자동 예약됩니다(결제는 추후결재).
+
+진행하시겠어요?`)) return;
+      const all = loadRequests();
+      const idx = all.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      all[idx].statusKey = 'progress';
+      all[idx].statusLabel = '진행중';
+      all[idx].approvedAt = new Date().toISOString();
+      saveRequests(all);
+      downloadSonoRequest(id);
+      closeDetail();
+      alert(`✅ 승인 완료 — "예약요청.json" 이 저장되었습니다.
+
+이 파일을 '소노_자동예약_RPA' 폴더에 넣고
+   node 소노예약봇.mjs
+를 실행하면, 저장해 둔 아이디/비번으로 로그인해 이 날짜·객실로 자동 예약합니다.`);
+      navigate(currentView);
+      return;
+    }
 
     let msg = `승인 후 거래처에 자동으로 이메일이 발송됩니다.
 진행하시겠어요?`;
